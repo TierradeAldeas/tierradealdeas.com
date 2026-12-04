@@ -2,6 +2,7 @@
 import BaseLayout from "@components/base/BaseLayout.astro";
 import { markdownify } from "@lib/textConverter";
 import Button from "@components/common/Button.astro";
+import VineTransition from "@components/home/VineTransition.astro";
 import type { HomeEntry } from "@/types";
 import { Image } from "astro:assets";
 
@@ -11,6 +12,19 @@ interface Props {
 
 const { entry } = Astro.props;
 const { image, imageAlt, title, content, button } = entry.data;
+
+const objetivos = [
+  { n: "1", titulo: "Atraer habitantes", texto: "Crear las condiciones para que nuevas personas quieran vivir en las aldeas." },
+  { n: "2", titulo: "Apoyar al comercio local", texto: "Dar visibilidad y oportunidades a los negocios de la comarca." },
+  { n: "3", titulo: "Reformar infraestructuras", texto: "Mejorar los servicios y los espacios comunes de cada aldea." },
+  { n: "4", titulo: "Dar a conocer el municipio", texto: "Mostrar su geografía y su historia a quien quiera descubrirla." },
+];
+
+const explora = [
+  { titulo: "Historia", texto: "El pasado y la memoria de las aldeas.", url: "/historia" },
+  { titulo: "Galería", texto: "Imágenes del territorio, sus paisajes y su gente.", url: "/galeria" },
+  { titulo: "Contacto", texto: "Si quieres formar parte del proyecto, escríbenos.", url: "/contacto" },
+];
 ---
 
 <BaseLayout>
@@ -41,7 +55,7 @@ const { image, imageAlt, title, content, button } = entry.data;
               <Button
                 label={button.label}
                 link={button.link}
-                newtab
+                newtab={!!button.link?.startsWith("http")}
                 hoverInvert
                 color="green"
               />
@@ -51,4 +65,51 @@ const { image, imageAlt, title, content, button } = entry.data;
       </div>
     </div>
   </section>
+
+  <!-- Descubre: objetivos -->
+  <section id="descubre" class="section scroll-mt-28">
+    <div class="container">
+      <div class="row justify-center">
+        <div class="text-center lg:col-8 mb-10">
+          <h2 class="h2 mb-4">Un proyecto para las aldeas</h2>
+          <p>Tierra de Aldeas nace para mejorar la situación de las aldeas. Estos son sus cuatro objetivos.</p>
+        </div>
+      </div>
+      <div class="row">
+        {
+          objetivos.map((o) => (
+            <div class="lg:col-3 md:col-6 mb-6">
+              <div class="glass rounded-lg p-6 h-full intersect:animate-fadeUp opacity-0">
+                <p class="h3 mb-2 text-txt-light dark:text-darkmode-txt-light">Nº{o.n}</p>
+                <h3 class="h5 mb-3">{o.titulo}</h3>
+                <p>{o.texto}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Explora -->
+  <section id="explora" class="section">
+    <div class="container">
+      <div class="row">
+        {
+          explora.map((e) => (
+            <div class="lg:col-4 md:col-6 mb-6">
+              <a href={e.url} class="no-underline block h-full">
+                <div class="glass rounded-lg p-6 h-full hover:bg-opacity-20 intersect:animate-fadeUp opacity-0">
+                  <h3 class="h4 mb-2">{e.titulo}</h3>
+                  <p>{e.texto}</p>
+                </div>
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <VineTransition />
 </BaseLayout>
