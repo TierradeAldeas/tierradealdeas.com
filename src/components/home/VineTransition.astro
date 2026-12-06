@@ -106,37 +106,44 @@
 </style>
 
 <script>
+  // Se registra una sola vez; busca la capa en cada clic porque ClientRouter
+  // reemplaza el DOM al navegar entre páginas.
   if (!(window as any).__vineInit) {
     (window as any).__vineInit = true;
 
-    const layer = document.getElementById("vine-layer");
+    document.addEventListener(
+      "click",
+      (e) => {
+        const link = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null;
+        if (!link) return;
 
-    document.addEventListener("click", (e) => {
-      const link = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null;
-      if (!link || !layer) return;
+        const layer = document.getElementById("vine-layer");
+        const href = link.getAttribute("href");
+        const target = href ? document.querySelector(href) : null;
+        if (!layer || !target) return;
 
-      const target = document.querySelector(link.getAttribute("href") as string);
-      if (!target) return;
+        e.preventDefault();
+        e.stopPropagation();
 
-      e.preventDefault();
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
 
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
+        layer.classList.remove("leaving");
+        layer.classList.add("active");
 
-      layer.classList.remove("leaving");
-      layer.classList.add("active");
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 900);
 
-      setTimeout(() => {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 900);
-
-      setTimeout(() => {
-        layer.classList.remove("active");
-        layer.classList.add("leaving");
-      }, 1900);
-    });
+        setTimeout(() => {
+          layer.classList.remove("active");
+          layer.classList.add("leaving");
+        }, 1900);
+      },
+      true
+    );
   }
 </script>
